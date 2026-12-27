@@ -1,3 +1,6 @@
+import Foundation
+
+
 public final actor SpyLogger: LoggerProtocol {
     nonisolated public let entries = CapturedEntries()
     
@@ -31,7 +34,9 @@ public final actor SpyLogger: LoggerProtocol {
 }
 
 
-public final class CapturedEntries {
+public final class CapturedEntries: @unchecked Sendable {
+    // NOTE: `entries` must be accessed only while holding the lock.
+    private let lock = NSLock()
     private var entries = [CapturedLogEntry]()
     
     
@@ -39,11 +44,15 @@ public final class CapturedEntries {
     
     
     public subscript(index: Int) -> CapturedLogEntry {
+        lock.lock()
+        defer { lock.unlock() }
         return entries[index]
     }
     
     
     fileprivate func append(_ entry: CapturedLogEntry) {
+        lock.lock()
+        defer { lock.unlock() }
         entries.append(entry)
     }
 }

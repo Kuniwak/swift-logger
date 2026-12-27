@@ -1,4 +1,4 @@
-public protocol LoggerProtocol: AnyActor {
+public protocol LoggerProtocol: Actor {
     nonisolated func debug(_ message: String)
     nonisolated func info(_ message: String)
     nonisolated func notice(_ message: String)
@@ -8,7 +8,7 @@ public protocol LoggerProtocol: AnyActor {
 
 
 extension LoggerProtocol {
-    public func trace(_ s: String = #function) {
+    nonisolated public func trace(_ s: String = #function) {
         debug(s)
     }
 }
